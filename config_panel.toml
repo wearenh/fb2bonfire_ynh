@@ -1,0 +1,45 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/config_panel.v1.schema.json
+
+version = "1.0"
+
+[main]
+name.en = "fb2bonfire settings"
+name.fr = "Réglages de fb2bonfire"
+services = ["__APP__"]
+
+    [main.uploads]
+    name.en = "Uploads and retention"
+    name.fr = "Envois et conservation"
+
+        [main.uploads.max_upload_mb]
+        ask.en = "Maximum Facebook archive upload size (decimal MB)"
+        ask.fr = "Taille maximale d'une archive Facebook (Mo décimaux)"
+        help.en = "Facebook zips are often several GB. 10000 is about 10 GB. Applied by nginx and by the app. nginx's M unit is a mebibyte, so nginx allows slightly more than the app, and the app's check is the one you hit."
+        help.fr = "Les archives Facebook font souvent plusieurs Go. 10000 correspond à environ 10 Go. Appliqué par nginx et par l'application."
+        type = "number"
+        default = 10000
+        min = 1
+        max = 100000
+
+        [main.uploads.keep_hours]
+        ask.en = "Hours to keep conversion results"
+        ask.fr = "Heures de conservation des résultats"
+        help.en = "Uploads are deleted when a conversion finishes. Result zips are deleted after this many hours, or sooner with the page's Delete button."
+        help.fr = "Les envois sont effacés à la fin d'une conversion. Les zips résultats sont effacés après ce nombre d'heures, ou plus tôt avec le bouton Supprimer."
+        type = "number"
+        default = 24
+        min = 1
+        max = 8760
+
+    [main.bonfire]
+    name.en = "Bonfire"
+    name.fr = "Bonfire"
+
+        [main.bonfire.default_bonfire_url]
+        ask.en = "Default Bonfire instance URL"
+        ask.fr = "URL de l'instance Bonfire par défaut"
+        help.en = "Optional. Example: https://bonfire.example.org. Shown as the suggested host. The page never signs in to Bonfire or imports anything. Leave empty for no suggestion."
+        help.fr = "Facultatif. Exemple : https://bonfire.example.org. Affiché comme hôte suggéré. La page ne se connecte jamais à Bonfire et n'importe rien. Laissez vide pour ne rien suggérer."
+        type = "string"
+        optional = true
+        default = ""

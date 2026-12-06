@@ -1,0 +1,13 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+#=================================================
+# CHANGE URL
+#=================================================
+ynh_script_progression "Updating the web address..."
+
+# The page builds API URLs from the browser address, so only nginx changes.
+ynh_config_change_url_nginx
+
+ynh_script_progression "Change of URL completed for fb2bonfire"

@@ -1,0 +1,31 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+#=================================================
+# REMOVE SERVICE INTEGRATION
+#=================================================
+
+if ynh_hide_warnings yunohost service status "$app" >/dev/null
+then
+    ynh_script_progression "Removing fb2bonfire from YunoHost's services..."
+    yunohost service remove "$app"
+fi
+
+ynh_config_remove_logrotate
+
+ynh_script_progression "Removing the service and the web server configuration..."
+
+ynh_config_remove_systemd
+ynh_config_remove_nginx
+
+# Logs are left in place. YunoHost removes them. Deleting them here would also
+# wipe the log if an upgrade fails and rolls back through the remove script.
+
+# The install dir, the data dir (Facebook archives and results) and the system
+# user are removed by YunoHost's resources after this script.
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Removal of fb2bonfire completed"

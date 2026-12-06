@@ -1,0 +1,16 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+ynh_print_info "Declaring files to be backed up..."
+
+# Code, virtualenv, and the private data dir (uploads and results).
+# A data dir that still holds a Facebook archive can be multiple GB.
+ynh_backup "$install_dir"
+ynh_backup "$data_dir"
+
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_backup "/etc/systemd/system/$app.service"
+ynh_backup "/etc/logrotate.d/$app"
+
+ynh_print_info "Backup script completed for $app. (YunoHost will then actually copy those files to the archive)."
