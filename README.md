@@ -12,10 +12,11 @@ On the YunoHost server, as root:
 yunohost app install https://github.com/wearenh/fb2bonfire_ynh
 ```
 
-To install a branch instead of the default branch, add `/tree/<branch>` to that URL. The packaging branch for the current change is `cursor/yunohost-fb2bonfire-75b0`:
+YunoHost rejects an install URL when the branch name contains a slash, so a `/tree/cursor/...` URL does not install this branch. Clone it and install the directory:
 
 ```bash
-yunohost app install https://github.com/wearenh/fb2bonfire_ynh/tree/cursor/yunohost-fb2bonfire-75b0
+git clone -b cursor/yunohost-fb2bonfire-75b0 https://github.com/wearenh/fb2bonfire_ynh.git /tmp/fb2bonfire_ynh
+sudo yunohost app install /tmp/fb2bonfire_ynh
 ```
 
 The install asks for a domain, a path (default `/fb2bonfire`), who may open the page (default: all YunoHost users, not visitors), the maximum upload size (default 10000 decimal MB, about 10 GB), how many hours to keep results (default 24), and an optional Bonfire URL used only as a hint on the page.

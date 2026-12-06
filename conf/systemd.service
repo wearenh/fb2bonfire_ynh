@@ -18,15 +18,22 @@ Restart=on-failure
 RestartSec=5
 UMask=0077
 
-# Sandboxing. Baseline from YunoHost's example_ynh, plus a read-only filesystem
-# and a home directory the service cannot see except its own data dir.
-# Facebook archives live only under ReadWritePaths.
+# Sandboxing. User= and Group= are the YunoHost app user, the same account
+# prepare_data_dir chowns the data directory to.
+#
+# ProtectHome is left off on purpose. On Debian 12 (systemd 252),
+# ProtectHome=yes makes /home inaccessible, the same as InaccessiblePaths=/home.
+# systemd.exec(5) says ReadWritePaths= cannot be nested under InaccessiblePaths=,
+# so the data dir in /home/yunohost.app stays EACCES for its owner and the
+# service crash-loops on the first mkdir of uploads/. ProtectSystem=strict
+# still mounts the filesystem read-only; ReadWritePaths opens only the data
+# dir and the log dir.
 NoNewPrivileges=yes
 PrivateTmp=yes
 PrivateDevices=yes
-ProtectHome=yes
 ProtectSystem=strict
 ReadWritePaths=__DATA_DIR__
+ReadWritePaths=/var/log/__APP__
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 RestrictNamespaces=yes
 RestrictRealtime=yes
