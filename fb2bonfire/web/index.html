@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facebook export → Bonfire import zip</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#222;--muted:#666;--line:#e5dfd5;--accent:#d9541e;--accent2:#b8430f;--ok:#2f7d32;--warn:#a15c00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#191714;--card:#242120;--ink:#eee;--muted:#aaa;--line:#3a3532;--accent:#f07a45;--accent2:#ff8f5c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.card h2{font-size:1.05rem;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:.85rem;flex:none}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.hint{color:var(--muted);font-size:.9rem;margin:4px 0}
+input[type=text],input[type=url],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}.row button{flex:none}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--accent2)}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.big{width:100%;padding:14px;font-size:1.05rem;font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--accent)}
+.choice{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}
+.choice input{margin-top:5px}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;font-size:.95rem}
+.msg.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.msg.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.bar.indet>div{width:30%;animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+ul{padding-left:20px;margin:6px 0}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:240px;overflow:auto;font-size:.8rem;white-space:pre-wrap}
+details summary{cursor:pointer;color:var(--muted)}
+.files a{margin:4px 8px 4px 0}
+code{background:var(--bg);padding:1px 5px;border-radius:5px}
+.hidden{display:none}
+footer{color:var(--muted);font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Facebook export → Bonfire import zip</h1>
+<p class="sub">Turns your Facebook “Download your information” zip into a zip you can import into a Bonfire profile. This page only builds the file; it never signs in to Bonfire or imports anything. You upload the result yourself.</p>
+
+<section class="card">
+  <h2><span class="num">1</span> Your Facebook export</h2>
+  <p class="hint">In Facebook: Settings › Download your information › format <b>JSON</b>, media quality High, include <b>Posts</b>. If Facebook split it into several zips, choose all of them.</p>
+  <div id="drop" class="drop" tabindex="0">
+    <div><b>Choose the .zip file(s)</b> or drop them here</div>
+    <div class="hint" id="filesLabel">No file chosen</div>
+    <input id="file" type="file" accept=".zip,application/zip" multiple class="hidden">
+  </div>
+  <div id="localBox" class="hidden">
+    <label for="local">…or use a zip already on the server</label>
+    <select id="local" multiple size="3"></select>
+    <p class="hint">Faster for big exports: copy the zip into the server folder, then pick it here (Ctrl/⌘-click for several).</p>
+  </div>
+  <p class="hint" id="limits"></p>
+</section>
+
+<section class="card">
+  <h2><span class="num">2</span> The Bonfire profile to import into</h2>
+  <p class="hint">Use a <b>new, empty profile</b>. Create it in Bonfire first: every post is credited to that profile’s address.</p>
+  <label for="handle">Bonfire handle</label>
+  <div class="row">
+    <input id="handle" type="text" placeholder="newprofile@your.bonfire.host" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="lookup" class="secondary" type="button">Check</button>
+  </div>
+  <div id="lookupMsg"></div>
+  <details>
+    <summary>Or paste the profile’s actor URL instead</summary>
+    <label for="actor">Actor URL</label>
+    <div class="row">
+      <input id="actor" type="url" placeholder="https://your.bonfire.host/pub/person/01ABC…" autocomplete="off" spellcheck="false">
+      <button id="lookupActor" class="secondary" type="button">Check</button>
+    </div>
+    <p class="hint">Checked over <b>https</b> (a pasted http:// address is rewritten to https://). A profile page like <code>https://host/@name</code> works too. Leave empty to use the handle.</p>
+  </details>
+</section>
+
+<section class="card">
+  <h2><span class="num">3</span> Options</h2>
+  <label>Who can see the imported posts</label>
+  <label class="choice"><input type="radio" name="vis" value="public" checked> <span><b>Public</b>: everyone (default)</span></label>
+  <label class="choice"><input type="radio" name="vis" value="private"> <span><b>Private</b>: only the importing profile (Bonfire 1.1+)</span></label>
+  <label class="choice"><input type="checkbox" id="trial" checked> <span><b>Also make a 3-post trial zip</b>: the 3 newest posts, with a photo and a video swapped in when the export has them. The full zip is oldest-first. Trial posts have their own ids, so importing the trial never blocks the full import.</span></label>
+  <p class="hint">The full archive lists posts from oldest to newest, which is the order Bonfire queues. Bonfire can import several posts at once, so they may not finish in that order. Each post keeps its Facebook date.</p>
+  <details>
+    <summary>Advanced</summary>
+    <div class="row">
+      <div><label for="imgmax">Image limit (MB)</label><input id="imgmax" type="number" min="0.1" step="0.1" value="5"></div>
+      <div><label for="vidmax">Video limit (MB)</label><input id="vidmax" type="number" min="0.1" step="0.1" value="20"></div>
+    </div>
+    <p class="hint">Match your server’s UPLOAD_LIMIT_IMAGES / UPLOAD_LIMIT_VIDEOS. Bigger files are shrunk (needs Pillow / ffmpeg on this server).</p>
+    <label for="ns">Id namespace</label>
+    <input id="ns" type="text" value="fb">
+    <p class="hint">Leave as <code>fb</code>. Change it only to import the same posts again as new posts.</p>
+  </details>
+</section>
+
+<button id="go" class="big" type="button">Convert</button>
+
+<section id="progressCard" class="card hidden">
+  <h2>Progress</h2>
+  <div id="stage">…</div>
+  <div class="bar" id="bar"><div></div></div>
+  <div id="errorBox"></div>
+  <details id="logBox"><summary>Details</summary><pre id="log"></pre></details>
+</section>
+
+<section id="resultCard" class="card hidden">
+  <h2>Result</h2>
+  <div id="result"></div>
+  <div class="files" id="files"></div>
+  <h3 style="font-size:1rem;margin-top:16px">Next, in Bonfire</h3>
+  <ol>
+    <li>Sign in as the new profile (<span id="actorShow"></span>).</li>
+    <li>Settings › Import › <b>Archive of another account (ZIP)</b>.</li>
+    <li>Upload <code>trial_archive.zip</code> first, tick <b>Content</b>, import, and check the posts.</li>
+    <li>If they look right, do the same with <code>bonfire_archive.zip</code>.</li>
+  </ol>
+  <button id="del" class="secondary" type="button">Delete these files from the server</button>
+</section>
+
+<footer>
+  Unofficial helper; not made by or affiliated with Bonfire or Meta/Facebook. Uploaded files and results are deleted automatically after <span id="keep">24</span> hours.
+  <span id="ver"></span>
+</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let cfg={}, files=[], jobId=null, polling=null, resolvedActor=null;
+const fmt=b=>b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(el,kind,text){$(el).innerHTML=text?`<div class="msg ${kind}">${esc(text)}</div>`:"";}
+function apiUrl(path){
+  // Keep api/... under the page’s directory. "/fb2bonfire" (no slash) must not
+  // resolve api/lookup to "/api/lookup" on the parent server (that 404s).
+  let p=location.pathname;
+  if(p.includes("/api/")) p=p.slice(0,p.indexOf("/api/")+1);
+  if(p.endsWith("/index.html")) p=p.slice(0,-"index.html".length);
+  else if(!p.endsWith("/")) p+="/";
+  return p+path;
+}
+async function api(path,body){
+  const r=await fetch(apiUrl(path),body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+async function init(){
+  try{cfg=await api("api/config");}catch(e){
+    msg("lookupMsg","bad","This page isn’t reaching the converter app ("+e.message+"). It has to be served by app.py, or a reverse proxy to it, not as a static file. Open it over https at the address the proxy forwards to app.py.");
+    return;
+  }
+  $("ver").textContent=`Converter ${cfg.converter_version}.`;
+  if(cfg.default_bonfire_url){
+    try{
+      const u=new URL(cfg.default_bonfire_url);
+      if(u.protocol==="https:"){
+        $("handle").placeholder="newprofile@"+u.host;
+        $("actor").placeholder=u.origin+"/pub/person/01ABC…";
+        const hint=document.createElement("p");
+        hint.className="hint";
+        hint.textContent="This server suggests "+u.origin+" as the Bonfire host. The page still only checks the profile over https; it never imports into Bonfire.";
+        $("handle").closest(".row").insertAdjacentElement("afterend", hint);
+      }
+    }catch(e){}
+  }
+  $("keep").textContent=cfg.keep_hours;
+  const bits=[`Largest upload: ${fmt(cfg.max_upload_mb*1e6)}.`];
+  if(!cfg.pillow) bits.push("Pillow is not installed here, so HEIC/AVIF or oversized photos can’t be converted (they’ll be listed).");
+  if(!cfg.ffmpeg) bits.push("ffmpeg is not installed here, so oversized videos can’t be shrunk (they’ll be listed).");
+  $("limits").textContent=bits.join(" ");
+  if(cfg.local_dir_enabled){
+    $("localBox").classList.remove("hidden");
+    $("local").innerHTML=cfg.local_files.length?cfg.local_files.map(f=>`<option value="${esc(f.name)}">${esc(f.name)} (${fmt(f.bytes)})</option>`).join(""):`<option disabled>No .zip files in the server folder</option>`;
+  }
+}
+function setFiles(list){
+  files=[...list].filter(f=>/\.zip$/i.test(f.name));
+  $("filesLabel").textContent=files.length?files.map(f=>`${f.name} (${fmt(f.size)})`).join(", "):"No file chosen";
+}
+$("drop").onclick=()=>$("file").click();
+$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click();}};
+$("file").onchange=e=>setFiles(e.target.files);
+["dragover","dragenter"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("over");}));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.remove("over");}));
+$("drop").addEventListener("drop",e=>setFiles(e.dataTransfer.files));
+
+$("handle").oninput=()=>{resolvedActor=null;msg("lookupMsg");};
+async function lookup(){
+  const h=$("handle").value.trim();
+  if(!h){msg("lookupMsg","bad","Enter a handle like newprofile@your.bonfire.host");return null;}
+  msg("lookupMsg","warn","Checking over https…");
+  try{
+    const r=await api("api/lookup",{handle:h});
+    if(r.ok){resolvedActor=r.actor;$("lookupMsg").innerHTML=`<div class="msg ok">Found. Posts will be credited to <code>${esc(r.actor)}</code></div>`;return r.actor;}
+    msg("lookupMsg","bad",r.message);return null;
+  }catch(e){msg("lookupMsg","bad",e.message);return null;}
+}
+$("lookup").onclick=lookup;
+$("actor").oninput=()=>{resolvedActor=null;msg("lookupMsg");};
+async function lookupActor(){
+  const a=$("actor").value.trim();
+  if(!a){msg("lookupMsg","bad","Paste the profile’s https actor URL, or a profile page like https://your.bonfire.host/@name");return null;}
+  msg("lookupMsg","warn","Checking over https…");
+  try{
+    const r=await api("api/lookup",{actor:a});
+    if(r.ok){
+      resolvedActor=r.actor;
+      $("actor").value=r.actor;
+      $("lookupMsg").innerHTML=`<div class="msg ok">${esc(r.message)}</div>`;
+      return r.actor;
+    }
+    msg("lookupMsg","bad",r.message);return null;
+  }catch(e){msg("lookupMsg","bad",e.message);return null;}
+}
+$("lookupActor").onclick=lookupActor;
+
+function upload(file,i,n){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();
+    x.open("POST",apiUrl("api/upload"));
+    x.setRequestHeader("Content-Type","application/zip");
+    x.upload.onprogress=e=>{if(e.lengthComputable){const p=e.loaded/e.total;$("bar").firstElementChild.style.width=(p*100).toFixed(1)+"%";$("stage").textContent=`Uploading ${file.name}${n>1?` (${i+1}/${n})`:""}: ${Math.floor(p*100)}% of ${fmt(e.total)}`;}};
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText);}catch(e){} x.status===200?res(j.upload_id):rej(new Error(j.error||("Upload failed: HTTP "+x.status)));};
+    x.onerror=()=>rej(new Error("Upload failed (connection closed). For a very large export, copy it to the server folder instead, or raise the proxy's upload limit."));
+    x.send(file);
+  });
+}
+function busy(on){$("go").disabled=on;$("go").textContent=on?"Working…":"Convert";}
+$("go").onclick=async()=>{
+  const local=[...$("local").selectedOptions].map(o=>o.value);
+  if(!files.length&&!local.length){alert("Choose the Facebook export zip first.");return;}
+  for(const f of files) if(f.size>cfg.max_upload_mb*1e6){alert(`${f.name} is larger than this server accepts (${fmt(cfg.max_upload_mb*1e6)}).`);return;}
+  let actor=$("actor").value.trim();
+  if(!actor){
+    actor=resolvedActor||await lookup();
+    if(!actor) return;
+  }
+  busy(true);$("resultCard").classList.add("hidden");$("progressCard").classList.remove("hidden");$("errorBox").innerHTML="";$("log").textContent="";$("bar").classList.remove("indet");
+  try{
+    const ids=[];
+    for(let i=0;i<files.length;i++) ids.push(await upload(files[i],i,files.length));
+    $("bar").classList.add("indet");$("stage").textContent="Starting conversion…";
+    const r=await api("api/convert",{upload_ids:ids,local_files:local,actor,handle:$("handle").value.trim(),
+      visibility:document.querySelector("input[name=vis]:checked").value,trial:$("trial").checked,
+      image_max_mb:$("imgmax").value,video_max_mb:$("vidmax").value,id_namespace:$("ns").value.trim()});
+    jobId=r.job_id;poll();
+  }catch(e){busy(false);$("bar").classList.remove("indet");$("errorBox").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;}
+};
+async function poll(){
+  clearTimeout(polling);
+  let j;
+  try{j=await api("api/job/"+jobId);}catch(e){$("errorBox").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;busy(false);return;}
+  $("stage").textContent=j.progress||j.state;
+  $("log").textContent=(j.log||[]).join("\n");
+  if(j.state==="done"){ $("bar").classList.remove("indet");$("bar").firstElementChild.style.width="100%";busy(false);show(j);return;}
+  if(j.state==="error"){ $("bar").classList.remove("indet");busy(false);$("errorBox").innerHTML=`<div class="msg bad">${esc(j.error)}</div>`;$("logBox").open=true;return;}
+  polling=setTimeout(poll,1200);
+}
+function list(title,items,kind){return items&&items.length?`<div class="msg ${kind}"><b>${title}</b><ul>${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`:"";}
+function show(j){
+  const r=j.report;
+  let h=`<ul>${r.summary.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
+  h+=list("Notes",r.notes,"ok");
+  h+=list("Media problems",r.problems,"warn");
+  if(r.skipped.length) h+=`<details><summary>Skipped Facebook items (${r.skipped.length} kinds)</summary><ul>${r.skipped.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></details>`;
+  $("result").innerHTML=h;
+  $("files").innerHTML=j.files.map(f=>`<a class="btn" href="${apiUrl(`api/job/${jobId}/file/${f.name}`)}" download>${esc(f.name)} · ${fmt(f.bytes)}</a>`).join("");
+  $("actorShow").innerHTML=`<code>${esc(j.actor)}</code>`;
+  $("resultCard").classList.remove("hidden");
+  $("resultCard").scrollIntoView({behavior:"smooth"});
+}
+$("del").onclick=async()=>{if(!jobId)return;try{await api(`api/job/${jobId}/delete`,{});$("files").innerHTML='<div class="msg ok">Deleted from the server.</div>';}catch(e){alert(e.message);}};
+init();
+</script>
+</body>
+</html>

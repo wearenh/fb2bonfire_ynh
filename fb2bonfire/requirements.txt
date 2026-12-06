@@ -1,0 +1,5 @@
+# Installed into the app virtualenv only. Do not install these with system pip
+# (PEP 668) and do not pass --break-system-packages.
+# Pins are manylinux wheels checked with Python 3.12 on amd64.
+pillow==13.0.0
+pillow-heif==1.9.0

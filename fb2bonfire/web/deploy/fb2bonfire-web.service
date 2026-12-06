@@ -1,0 +1,16 @@
+[Unit]
+Description=fb2bonfire web (Facebook export -> Bonfire import zip)
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/fb2bonfire/web
+Environment=FB2BONFIRE_DATA=/var/lib/fb2bonfire
+Environment=FB2BONFIRE_PASSWORD=change-me
+# Environment=FB2BONFIRE_LOCAL_DIR=/srv/fb-exports
+ExecStart=/usr/bin/python3 /opt/fb2bonfire/web/app.py --host 127.0.0.1 --port 8765
+StateDirectory=fb2bonfire
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
