@@ -21,7 +21,6 @@ prepare_data_dir
 ynh_script_progression "Restoring the service and the web server configuration..."
 
 ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
-ynh_restore "/etc/systemd/system/$app.service"
 ynh_restore "/etc/logrotate.d/$app"
 
 mkdir -p "/var/log/$app"
@@ -30,8 +29,11 @@ chown -R "$app:$app" "/var/log/$app"
 chmod 750 "/var/log/$app"
 chmod 640 "/var/log/$app/$app.log"
 
-systemctl daemon-reload
-systemctl enable "$app.service" --quiet
+# Install the unit from conf/systemd.service instead of the backup. A backup
+# taken from 2.3.0~ynh1 still has ProtectHome=yes, which hides /home on
+# Debian 12 and the service cannot open the data directory. This helper
+# also daemon-reloads and enables the unit.
+ynh_config_add_systemd
 
 yunohost service add "$app" --description="Facebook export to Bonfire import zip" --log="/var/log/$app/$app.log"
 

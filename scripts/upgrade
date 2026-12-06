@@ -32,6 +32,7 @@ prepare_data_dir
 #=================================================
 ynh_script_progression "Updating the web server configuration..."
 
+# Rewrites conf/systemd.service, including the ProtectHome fix (2.3.0~ynh2).
 apply_service_config
 
 yunohost service add "$app" --description="Facebook export to Bonfire import zip" --log="/var/log/$app/$app.log"
