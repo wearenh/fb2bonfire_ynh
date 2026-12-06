@@ -1,0 +1,18 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+# Settings are already saved when this script starts.
+ynh_script_progression "Applying the new settings..."
+
+validate_settings
+
+ynh_config_add_nginx
+ynh_config_add_systemd
+
+ynh_script_progression "Restarting fb2bonfire..."
+
+ynh_systemctl --service="$app" --action="restart" --wait_until="fb2bonfire web"
+
+ynh_script_progression "Configuration applied"

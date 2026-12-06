@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# _common.sh is sourced before the official helpers (YunoHost's usual order).
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# SETTINGS
+#=================================================
+ynh_script_progression "Checking settings..."
+
+validate_settings
+
+#=================================================
+# INSTALL THE CONVERTER
+#=================================================
+ynh_script_progression "Installing the converter..."
+
+install_sources
+
+ynh_script_progression "Creating the Python environment (Pillow and pillow-heif)..."
+
+setup_venv
+lock_code_dir
+
+#=================================================
+# PRIVATE DATA DIRECTORY
+#=================================================
+ynh_script_progression "Preparing the private data folder..."
+
+prepare_data_dir
+
+#=================================================
+# NGINX AND SYSTEMD
+#=================================================
+ynh_script_progression "Configuring the web server..."
+
+apply_service_config
+
+yunohost service add "$app" --description="Facebook export to Bonfire import zip" --log="/var/log/$app/$app.log"
+
+#=================================================
+# START
+#=================================================
+ynh_script_progression "Starting fb2bonfire..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="fb2bonfire web"
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Installation of fb2bonfire completed"

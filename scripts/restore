@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# During restore the package scripts live here, not next to this script.
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# RESTORE FILES
+#=================================================
+ynh_script_progression "Restoring fb2bonfire files..."
+
+ynh_restore "$install_dir"
+ynh_restore "$data_dir"
+
+lock_code_dir
+prepare_data_dir
+
+#=================================================
+# RESTORE CONFIGURATION
+#=================================================
+ynh_script_progression "Restoring the service and the web server configuration..."
+
+ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_restore "/etc/systemd/system/$app.service"
+ynh_restore "/etc/logrotate.d/$app"
+
+mkdir -p "/var/log/$app"
+touch "/var/log/$app/$app.log"
+chown -R "$app:$app" "/var/log/$app"
+chmod 750 "/var/log/$app"
+chmod 640 "/var/log/$app/$app.log"
+
+systemctl daemon-reload
+systemctl enable "$app.service" --quiet
+
+yunohost service add "$app" --description="Facebook export to Bonfire import zip" --log="/var/log/$app/$app.log"
+
+#=================================================
+# START
+#=================================================
+ynh_script_progression "Starting fb2bonfire..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="fb2bonfire web"
+ynh_systemctl --service=nginx --action=reload
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Restoration completed for fb2bonfire"

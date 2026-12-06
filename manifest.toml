@@ -1,0 +1,84 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "fb2bonfire"
+name = "Facebook to Bonfire"
+description.en = "Turn a Facebook data export into a zip Bonfire can import"
+description.fr = "Transforme une archive Facebook en zip importable dans Bonfire"
+
+version = "2.3.0~ynh1"
+
+maintainers = ["wearenh"]
+
+[upstream]
+license = "GPL-3.0-only"
+code = "https://github.com/wearenh/fb2bonfire_ynh"
+
+[integration]
+yunohost = ">= 12.1.38"
+helpers_version = "2.1"
+architectures = ["amd64", "arm64"]
+multi_instance = true
+
+# The page has no accounts of its own. Access is the YunoHost permission
+# (SSOwat) in front of it: visitors are refused, logged-in users are allowed.
+ldap = false
+sso = false
+
+disk = "1G"
+ram.build = "400M"
+ram.runtime = "1G"
+
+[install]
+    [install.domain]
+    type = "domain"
+
+    [install.path]
+    type = "path"
+    default = "/fb2bonfire"
+
+    [install.init_main_permission]
+    type = "group"
+    default = "all_users"
+
+    [install.max_upload_mb]
+    ask.en = "Maximum Facebook archive upload size, in decimal megabytes"
+    ask.fr = "Taille maximale d'une archive Facebook, en mégaoctets décimaux"
+    help.en = "Facebook zips are often several GB. 10000 is about 10 GB. nginx and the app both use this. You can change it later in the app's config panel."
+    help.fr = "Les archives Facebook font souvent plusieurs Go. 10000 correspond à environ 10 Go. nginx et l'application utilisent cette valeur. Vous pourrez la changer ensuite dans le panneau de configuration."
+    type = "string"
+    default = "10000"
+
+    [install.keep_hours]
+    ask.en = "How many hours to keep conversion results"
+    ask.fr = "Combien d'heures conserver les résultats"
+    help.en = "The uploaded Facebook archive is deleted when conversion finishes. The Bonfire zip stays until this time passes, or until you press Delete on the page."
+    help.fr = "L'archive Facebook envoyée est effacée à la fin de la conversion. Le zip Bonfire reste jusqu'à ce délai, ou jusqu'au bouton Supprimer de la page."
+    type = "string"
+    default = "24"
+
+    [install.default_bonfire_url]
+    ask.en = "Default Bonfire instance URL (optional)"
+    ask.fr = "URL de l'instance Bonfire par défaut (facultatif)"
+    help.en = "Example: https://bonfire.example.org. Leave empty for no suggestion. The page only uses this as a hint. It never signs in to Bonfire or imports anything."
+    help.fr = "Exemple : https://bonfire.example.org. Laissez vide pour ne rien suggérer. La page s'en sert seulement comme indication. Elle ne se connecte jamais à Bonfire et n'importe rien."
+    type = "string"
+    optional = true
+    default = ""
+
+[resources]
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    main.url = "/"
+
+    [resources.ports]
+    main.default = 8765
+
+    [resources.apt]
+    packages = "ffmpeg, python3, python3-venv, python3-pip, libheif1"
